@@ -26,7 +26,7 @@ ARG KARRT_REPO=https://github.com/jmller/karrt.git
 ARG KARRT_REF=main
 RUN git clone --depth 1 --branch ${KARRT_REF} ${KARRT_REPO} karrt \
     && cd karrt \
-    && npm ci \
+    && npm install \
     && npx playwright install --with-deps chromium \
     && npm run build
 
@@ -68,7 +68,7 @@ COPY --from=builder /build/karrt /app/karrt
 
 # Copy wrapper package.json and install production deps only
 COPY wrapper/package.json ./wrapper/package.json
-RUN cd wrapper && npm ci --omit=dev && chown -R karrt:karrt wrapper
+RUN cd wrapper && npm install --omit=dev && chown -R karrt:karrt wrapper
 
 # Copy wrapper source
 COPY wrapper/server.js ./wrapper/server.js
