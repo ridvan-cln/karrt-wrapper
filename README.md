@@ -344,7 +344,8 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 ## Acknowledgments
 
-- **[Jan Müller](https://github.com/jmller)** — Creator of **[karrt](https://github.com/jmller/karrt)**, the underlying REWE CLI this wrapper builds upon
+- **[Tobi4s1337](https://github.com/Tobi4s1337)** — Creator of **[karrt](https://github.com/Tobi4s1337/karrt)**, the original REWE CLI this wrapper builds upon
+- **[Jan Müller](https://github.com/jmller)** — Maintainer of the **[karrt fork](https://github.com/jmller/karrt)** used here (Cloudflare fallback, TOTP, OTP, session fixes)
 - **[Tobi4s1337](https://github.com/Tobi4s1337)** — Maintainer of the **[2captcha-solver-mirror](https://github.com/Tobi4s1337/2captcha-solver-mirror)** browser extension for Turnstile solving
 - **[Microsoft Playwright](https://playwright.dev/)** — Browser automation framework powering the CLI
 
