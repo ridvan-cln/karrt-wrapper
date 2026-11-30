@@ -48,12 +48,13 @@ RUN mkdir -p /usr/local/bin && ln -sf /usr/bin/chromium /usr/local/bin/chromium 
 # ═══════════════════════════════════════════════════════════════════════════
 FROM node:24-bookworm-slim AS runtime
 
-# Runtime deps: xvfb + xauth for headless Chromium, ca-certificates for HTTPS
+# Runtime deps: xvfb + xauth for headless Chromium, ca-certificates for HTTPS, curl for healthcheck
 RUN apt-get update && apt-get install -y --no-install-recommends \
       xvfb \
       xauth \
       ca-certificates \
       chromium \
+      curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Create non-root user
