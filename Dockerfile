@@ -66,6 +66,9 @@ WORKDIR /app
 # Copy built karrt from builder
 COPY --from=builder /build/karrt /app/karrt
 
+# Ensure karrt user owns all runtime-writable directories (2Captcha config, Chrome data)
+RUN chown -R karrt:karrt /app/karrt
+
 # Copy wrapper package.json and install production deps only
 COPY wrapper/package.json ./wrapper/package.json
 RUN cd wrapper && npm install --omit=dev && chown -R karrt:karrt .
