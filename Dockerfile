@@ -8,7 +8,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # BUILD STAGE — Installs karrt, Playwright Chromium, 2Captcha extension
 # ═══════════════════════════════════════════════════════════════════════════
-FROM node:24-bookworm AS builder
+FROM node:26-bookworm AS builder
 
 # System deps for Playwright + xvfb
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -46,7 +46,7 @@ RUN mkdir -p /usr/local/bin && ln -sf /usr/bin/chromium /usr/local/bin/chromium 
 # ═══════════════════════════════════════════════════════════════════════════
 # RUNTIME STAGE — Slim, fast, non-root
 # ═══════════════════════════════════════════════════════════════════════════
-FROM node:24-bookworm-slim AS runtime
+FROM node:26-bookworm-slim AS runtime
 
 # Runtime deps: xvfb + xauth for headless Chromium, ca-certificates for HTTPS, curl for healthcheck
 RUN apt-get update && apt-get install -y --no-install-recommends \
