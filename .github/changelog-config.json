@@ -3,25 +3,31 @@
   "categories": [
     {
       "title": "🚀 Features",
-      "labels": ["feature", "feat", "enhancement"]
+      "labels": ["feature", "feat", "enhancement"],
+      "commitPattern": "^feat\\b|^feature\\b"
     },
     {
       "title": "🐛 Bug Fixes",
-      "labels": ["bug", "fix", "bugfix"]
+      "labels": ["bug", "fix", "bugfix"],
+      "commitPattern": "^fix\\b|^bugfix\\b"
     },
     {
       "title": "📝 Documentation",
-      "labels": ["docs", "documentation"]
+      "labels": ["docs", "documentation"],
+      "commitPattern": "^docs\\b"
     },
     {
       "title": "🔧 Maintenance",
-      "labels": ["chore", "maintenance", "refactor", "build", "ci"]
+      "labels": ["chore", "maintenance", "refactor", "build", "ci"],
+      "commitPattern": "^chore\\b|^refactor\\b|^build\\b|^ci\\b|^style\\b|^perf\\b|^test\\b"
     },
     {
       "title": "⬆️ Dependencies",
-      "labels": ["dependencies", "deps"]
+      "labels": ["dependencies", "deps"],
+      "commitPattern": "^deps\\b|^deps\\(.*\\)"
     }
   ],
   "excludeLabels": ["skip-changelog"],
-  "maxCommits": 50
+  "maxCommits": 50,
+  "commitPattern": "^(feat|fix|docs|chore|refactor|build|ci|style|perf|test|deps)(\\(.+\\))?:\\s.+"
 }
