@@ -54,17 +54,38 @@ docker compose up -d --build
 
 API available at: **http://localhost:8787**
 
-### 3. Verify It Works
+### 3. Verify It Works — Typical Workflow
+
+With all environment variables set (`.env`), login is fully automatic — no manual TOTP, no CAPTCHA interaction needed.
 
 ```bash
-# Health check
+# 1. Health check
 curl http://localhost:8787/health
 
-# Search products
-curl "http://localhost:8787/search?q=Vollmilch&perPage=5"
+# 2. Login (auto-handles: 2Captcha Turnstile, TOTP/2FA, session recovery)
+curl -X POST http://localhost:8787/login
 
-# Show current basket
+# 3. Search products
+curl "http://localhost:8787/search?q=Vollmilch&perPage=5&sort=PRICE_ASC"
+
+# 4a. View current basket
 curl http://localhost:8787/basket
+
+# 4b. Add items to basket (bulk-add)
+curl -X POST http://localhost:8787/basket/bulk-add \
+  -H "Content-Type: application/json" \
+  -d '{"items": [{"listingId": "123456", "qty": 2}, {"listingId": "789012", "qty": 1}]}'
+
+# 4c. Or add single item
+curl -X POST http://localhost:8787/basket/add \
+  -H "Content-Type: application/json" \
+  -d '{"listingId": "123456", "qty": 2}'
+
+# 5. Reserve a pickup timeslot
+curl http://localhost:8787/timeslots
+curl -X POST http://localhost:8787/timeslot-reserve \
+  -H "Content-Type: application/json" \
+  -d '{"slotId": "your-slot-id"}'
 ```
 
 ---
