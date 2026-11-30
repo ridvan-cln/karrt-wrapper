@@ -25,7 +25,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: ./wrapper
-        run: npm ci
+        run: npm install
 
       - name: Run linter
         working-directory: ./wrapper
@@ -80,7 +80,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: ./wrapper
-        run: npm ci
+        run: npm install
 
       - name: Run tests
         working-directory: ./wrapper
