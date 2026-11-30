@@ -91,7 +91,6 @@ async function karrt(args, retry = true) {
       log('warn', 'Auth/Cloudflare error detected, re-logging in...', result.error);
       clearStaleLocks();
       await serialize(() => execKarrt(['login']));
-      await serialize(() => execKarrt(['reloadSession'], true));
       return await serialize(() => execKarrt(args));
     }
     return result;
@@ -101,7 +100,6 @@ async function karrt(args, retry = true) {
       log('warn', 'Auth/Cloudflare error (exception), re-logging in...', msg);
       clearStaleLocks();
       await serialize(() => execKarrt(['login']));
-      await serialize(() => execKarrt(['reloadSession'], true));
       return await serialize(() => execKarrt(args));
     }
     throw e;
@@ -193,7 +191,6 @@ app.post('/login', h(async (req, res) => {
     await applyTotp(req.body.totpSecret);
   }
   const result = await karrt(['login']);
-  await serialize(() => execKarrt(['reloadSession'], true));
   res.json(result);
 }));
 app.post('/verify', h(async (req, res) => res.json(await karrt(['verify', String(req.body.code)]))));

@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /build
 
 # ─── karrt CLI ──────────────────────────────────────────────────────────────
-# Using jmller/karrt fork with Cloudflare fallback, TOTP, OTP, session fixes
+# jmller/karrt fork with Cloudflare fallback, TOTP, OTP, session fixes
 ARG KARRT_REPO=https://github.com/jmller/karrt.git
 ARG KARRT_REF=main
 RUN git clone --depth 1 --branch ${KARRT_REF} ${KARRT_REPO} karrt \
