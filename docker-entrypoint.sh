@@ -43,7 +43,7 @@ wait_for_health() {
   local max_attempts=30
   local attempt=1
   while [[ $attempt -le $max_attempts ]]; do
-    if curl -sf "http://localhost:${PORT}/health" >/dev/null 2>&1; then
+    if curl -sf "http://127.0.0.1:${PORT}/health" >/dev/null 2>&1; then
       echo "[entrypoint] Wrapper is healthy"
       return 0
     fi
@@ -63,7 +63,7 @@ apply_runtime_config() {
   # Store selection
   if [[ -n "${REWE_STORE_IDENT:-}" && -n "${REWE_ZIP:-}" ]]; then
     echo "[entrypoint] Configuring store: ${REWE_STORE_IDENT} (${REWE_ZIP})"
-    curl -sf -X POST "http://localhost:${PORT}/store/set" \
+    curl -sf -X POST "http://127.0.0.1:${PORT}/store/set" \
       -H "Content-Type: application/json" \
       -d "{\"wwIdent\":\"${REWE_STORE_IDENT}\",\"zip\":\"${REWE_ZIP}\"}" >/dev/null \
       && echo "[entrypoint] Store configured" \
@@ -73,7 +73,7 @@ apply_runtime_config() {
   # TOTP secret
   if [[ -n "${REWE_TOTP_SECRET:-}" ]]; then
     echo "[entrypoint] Configuring TOTP"
-    curl -sf -X POST "http://localhost:${PORT}/login" \
+    curl -sf -X POST "http://127.0.0.1:${PORT}/login" \
       -H "Content-Type: application/json" \
       -d "{\"totpSecret\":\"${REWE_TOTP_SECRET}\"}" >/dev/null \
       && echo "[entrypoint] TOTP configured" \
