@@ -1,10 +1,10 @@
 # karrt-wrapper
 
-> **HTTP API wrapper for [karrt](https://github.com/jmller/karrt) — REWE basket automation via REST**
+> **HTTP API wrapper for [karrt](https://github.com/Tobi4s1337/karrt) — REWE basket automation via REST**
 
 [![Docker](https://img.shields.io/badge/docker-ready-blue)](https://hub.docker.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-green)](https://nodejs.org)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D24-green)](https://nodejs.org)
 
 Run the `karrt` REWE CLI as a containerized HTTP service. Add items to your REWE pickup basket, search products, manage timeslots — all via a simple REST API. Designed for integration with n8n, Home Assistant, custom scripts, or any HTTP client.
 
@@ -40,7 +40,7 @@ Run the `karrt` REWE CLI as a containerized HTTP service. Add items to your REWE
 ### 1. Clone & Configure
 
 ```bash
-git clone https://github.com/<your-org>/karrt-wrapper.git
+git clone https://github.com/ridvan-cln/karrt-wrapper.git
 cd karrt-wrapper
 cp .env.example .env
 # Edit .env with your credentials
@@ -66,6 +66,68 @@ curl "http://localhost:8787/search?q=Vollmilch&perPage=5"
 # Show current basket
 curl http://localhost:8787/basket
 ```
+
+---
+
+## Motivation: Why an HTTP Wrapper?
+
+The `karrt` CLI is excellent for interactive use, but **automation requires a different interface**. This wrapper exists to bridge that gap.
+
+### The Problem
+
+REWE's grocery pickup service has no official API. The `karrt` project reverse-engineers their web UI — but it's a **CLI tool designed for humans**:
+- Runs a headed browser (Playwright + Chromium)
+- Requires interactive login with CAPTCHA + 2FA
+- Stateful session tied to a Chrome profile
+- Not designed for concurrent access (SingletonLock issues)
+
+### The Solution
+
+Wrap `karrt` in a **containerized HTTP service** that:
+1. **Runs headlessly** via `xvfb-run` — works on any Linux server/VPS
+2. **Handles auth automatically** — 2Captcha for Turnstile, TOTP for 2FA, auto-recovery on session expiry
+3. **Serializes requests** — mutex prevents Chromium profile conflicts
+4. **Exposes REST endpoints** — language-agnostic, easy to integrate anywhere
+
+### Integration with AI Agents (n8n, LangChain, etc.)
+
+This is the primary use case. The HTTP API lets **LLM agents** (via n8n, LangChain, AutoGen, etc.) do grocery shopping:
+
+```
+User: "Add ingredients for spaghetti bolognese to my REWE basket"
+    │
+    ▼
+Agent (n8n/LangChain): Parses recipe → searches products via `/search`
+    │
+    ▼
+Agent: Calls `/basket/bulk-add` with matched listingIds
+    │
+    ▼
+REWE: Pickup basket ready at selected timeslot
+```
+
+**Why HTTP over direct CLI calls?**
+
+| Aspect | Direct CLI | HTTP Wrapper |
+|--------|-----------|--------------|
+| Concurrency | ❌ Crashes (SingletonLock) | ✅ Serialized queue |
+| Language binding | Node.js only | Any language |
+| Agent-friendly | Hard (stdio parsing) | Native (JSON REST) |
+| Deployment | Local only | Container (any cloud/VPS) |
+| Session mgmt | Manual | Auto-recovery |
+| Observability | Logs only | Health checks, metrics |
+
+### Example: n8n "Meal Planner" Agent
+
+The original motivation was an n8n workflow where an AI agent:
+1. Receives a meal plan request (chat/webhook)
+2. Generates a shopping list via LLM
+3. Searches REWE for each item (`GET /search`)
+4. Adds matches to basket (`POST /basket/bulk-add`)
+5. Reserves a pickup slot (`POST /timeslot-reserve`)
+6. Notifies user via Telegram/Email
+
+The agent needs **reliable, stateless HTTP calls** — not a fragile CLI subprocess.
 
 ---
 
