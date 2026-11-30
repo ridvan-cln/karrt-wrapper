@@ -68,7 +68,7 @@ COPY --from=builder /build/karrt /app/karrt
 
 # Copy wrapper package.json and install production deps only
 COPY wrapper/package.json ./wrapper/package.json
-RUN cd wrapper && npm install --omit=dev && chown -R karrt:karrt wrapper
+RUN cd wrapper && npm install --omit=dev && chown -R karrt:karrt .
 
 # Copy wrapper source
 COPY wrapper/server.js ./wrapper/server.js
