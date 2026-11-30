@@ -1,0 +1,27 @@
+{
+  "name": "karrt-wrapper",
+  "version": "1.0.0",
+  "description": "HTTP API wrapper for karrt CLI — REWE basket automation",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "rewe",
+    "karrt",
+    "grocery",
+    "automation",
+    "basket",
+    "api"
+  ],
+  "author": "",
+  "license": "MIT"
+}

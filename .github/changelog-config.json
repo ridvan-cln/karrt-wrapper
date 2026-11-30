@@ -1,0 +1,27 @@
+{
+  "template": "# Changelog\n\n{{#each releases}}\n## {{tag_name}} ({{published_at}})\n\n{{#each commits}}\n- {{message}} ({{author.login}})\n{{/each}}\n\n{{/each}}",
+  "categories": [
+    {
+      "title": "🚀 Features",
+      "labels": ["feature", "feat", "enhancement"]
+    },
+    {
+      "title": "🐛 Bug Fixes",
+      "labels": ["bug", "fix", "bugfix"]
+    },
+    {
+      "title": "📝 Documentation",
+      "labels": ["docs", "documentation"]
+    },
+    {
+      "title": "🔧 Maintenance",
+      "labels": ["chore", "maintenance", "refactor", "build", "ci"]
+    },
+    {
+      "title": "⬆️ Dependencies",
+      "labels": ["dependencies", "deps"]
+    }
+  ],
+  "excludeLabels": ["skip-changelog"],
+  "maxCommits": 50
+}

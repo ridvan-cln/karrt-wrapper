@@ -1,0 +1,67 @@
+# Git
+.git
+.gitignore
+
+# Docker
+.dockerignore
+Dockerfile*
+docker-compose*
+compose.yaml
+compose.yml
+
+# Node
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store
+
+# Build output
+dist
+build
+*.tsbuildinfo
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+
+# Test
+coverage
+.nyc_output
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Documentation (not needed in image)
+README.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+LICENSE
+CHANGELOG.md
+
+# GitHub
+.github
+
+# karrt source (built in builder stage)
+karrt
+
+# Wrapper source (copied explicitly in Dockerfile)
+wrapper/node_modules
+wrapper/package-lock.json
+
+# Persistent data
+data
+.karrt-config

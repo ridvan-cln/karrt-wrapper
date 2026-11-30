@@ -1,0 +1,52 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# karrt-wrapper — Docker Compose
+# ─────────────────────────────────────────────────────────────────────────────
+# Usage:
+#   1. Copy .env.example to .env and fill in your values
+#   2. docker compose up -d --build
+#   3. API available at http://localhost:8787
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: karrt-wrapper
+
+services:
+  karrt-wrapper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Optional: pin karrt version via build args
+      # args:
+      #   KARRT_REF: main
+      #   CAPTCHA_REF: main
+    container_name: karrt-wrapper
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Runtime configuration (can be overridden in .env)
+      - PORT=8787
+      - LOG_LEVEL=info
+      - KARRT_TIMEOUT_MS=180000
+    volumes:
+      # Persist karrt config (session cookies, store prefs, TOTP)
+      - karrt-config:/home/karrt/.config/karrt
+    ports:
+      - "8787:8787"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8787/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    # Resource limits (adjust for your host)
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2'
+        reservations:
+          memory: 1G
+          cpus: '1'
+
+volumes:
+  karrt-config:
+    driver: local
