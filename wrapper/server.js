@@ -79,14 +79,48 @@ async function execKarrt(args, skipJsonParse = false) {
 }
 
 // ─── Auth/Cloudflare Error Detection ────────────────────────────────────────
+// NOTE: match status codes as whole words and strip `"cloudflareChallenge":false`
+// from karrt diagnostics first — a bare /challenge/ match there made *every*
+// error look like an auth failure and triggered a pointless browser re-login.
 function isAuthError(msg) {
-  return /403|401|429|Session may be expired|Auth error|cloudflare|clearance|challenge/i.test(String(msg || ''));
+  const s = String(msg || '').replace(/"cloudflareChallenge"\s*:\s*false/g, '');
+  return /\b(401|403|429)\b|session (may be|is) expired|auth error|cloudflare challenge|cf-clearance|turnstile/i.test(s);
+}
+
+// ─── Stale Basket Detection ─────────────────────────────────────────────────
+// REWE discards baskets (e.g. after market switch/expiry); the stored basket
+// ID then 404s forever. That's not an auth problem — re-logging in and
+// retrying will 404 again. Clear the stored ID instead, so subsequent calls
+// hit karrt's fast "No basket yet" path until the next POST /basket/add.
+function basketIdPath() {
+  const base = process.env.XDG_CONFIG_HOME || path.join(process.env.HOME || '/home/karrt', '.config');
+  return path.join(base, 'karrt', 'basket-id');
+}
+function isStaleBasketError(msg) {
+  const s = String(msg || '');
+  return /stored basket id/i.test(s) || (/404\b/.test(s) && /\/baskets\//.test(s));
+}
+function staleBasketError() {
+  const e = new Error('Stored basket no longer exists at REWE (stale basket ID cleared). Add an item via POST /basket/add to create a fresh basket.');
+  e.status = 404;
+  e.basketStale = true;
+  return e;
+}
+function clearStaleBasketId() {
+  try {
+    rmSync(basketIdPath(), { force: true });
+    log('warn', 'Cleared stale basket-id; next basket add will create a fresh basket');
+  } catch { /* ignore */ }
 }
 
 // ─── karrt Call with Auto-Retry on Auth Failure ─────────────────────────────
 async function karrt(args, retry = true) {
   try {
     const result = await serialize(() => execKarrt(args));
+    if (args[0] === 'basket' && result && result.ok === false && isStaleBasketError(result.error)) {
+      clearStaleBasketId();
+      throw staleBasketError();
+    }
     if (retry && args[0] !== 'login' && result && result.ok === false && isAuthError(result.error)) {
       log('warn', 'Auth/Cloudflare error detected, re-logging in...', result.error);
       clearStaleLocks();
@@ -95,7 +129,12 @@ async function karrt(args, retry = true) {
     }
     return result;
   } catch (e) {
+    if (e?.basketStale) throw e;
     const msg = String(e?.message || e);
+    if (args[0] === 'basket' && isStaleBasketError(msg)) {
+      clearStaleBasketId();
+      throw staleBasketError();
+    }
     if (retry && isAuthError(msg) && args[0] !== 'login') {
       log('warn', 'Auth/Cloudflare error (exception), re-logging in...', msg);
       clearStaleLocks();
@@ -236,7 +275,7 @@ app.get('/orders', h(async (_req, res) => res.json(await karrt(['orders', 'show'
 // ─── Error Handler ──────────────────────────────────────────────────────────
 app.use((err, _req, res, _next) => {
   log('error', 'Request error:', err?.message || err);
-  res.status(502).json({ ok: false, error: String(err?.message || err) });
+  res.status(err.status || 502).json({ ok: false, error: String(err?.message || err) });
 });
 
 // ─── Process Safety Net ─────────────────────────────────────────────────────
